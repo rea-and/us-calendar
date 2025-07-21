@@ -32,18 +32,16 @@ Type=simple
 User=www-data
 Group=www-data
 WorkingDirectory=/var/www/us-calendar/backend
-Environment=PATH=/var/www/us-calendar/venv/bin
-ExecStartPre=/bin/bash -c 'lsof -ti:5001 | xargs -r kill -9 2>/dev/null || true'
-ExecStartPre=/bin/bash -c 'sleep 2'
+Environment=PATH=/var/www/us-calendar/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStartPre=/bin/bash -c 'pkill -f "python.*app.py" 2>/dev/null || true'
+ExecStartPre=/bin/bash -c 'pkill -f "app.py" 2>/dev/null || true'
+ExecStartPre=/bin/bash -c 'if command -v lsof >/dev/null 2>&1; then lsof -ti:5001 | xargs -r kill -9 2>/dev/null; fi'
+ExecStartPre=/bin/bash -c 'if command -v sleep >/dev/null 2>&1; then sleep 2; else /bin/sleep 2; fi'
 ExecStart=/var/www/us-calendar/venv/bin/python app.py
 Restart=always
 RestartSec=10
 StandardOutput=journal
 StandardError=journal
-
-# Kill any existing processes before starting
-ExecStartPre=/bin/bash -c 'pkill -f "python.*app.py" 2>/dev/null || true'
-ExecStartPre=/bin/bash -c 'pkill -f "app.py" 2>/dev/null || true'
 
 [Install]
 WantedBy=multi-user.target
